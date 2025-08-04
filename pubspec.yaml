@@ -71,6 +71,8 @@ flutter:
     - assets/images/carrot.jpeg # Correctly points to a specific image
     - assets/images/grocery.jpeg
     - assets/images/c1.jpeg
+    - assets/images/gro.svg
+    - assets/images/grocc.svg
 
   #   - images/a_dot_ham.jpeg
 

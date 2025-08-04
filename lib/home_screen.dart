@@ -41,8 +41,14 @@ class _HomeScreenState extends State<HomeScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.store), label: 'Shop'),
           BottomNavigationBarItem(icon: Icon(Icons.explore), label: 'Explore'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Cart'),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite_border), label: 'Favourite'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart),
+            label: 'Cart',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.favorite_border),
+            label: 'Favourite',
+          ),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Account'),
         ],
       ),
@@ -54,7 +60,15 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
         final screenHeight = MediaQuery.of(context).size.height;
-        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+        final isLandscape =
+            MediaQuery.of(context).orientation == Orientation.landscape;
+
+        final bannerHeight = isLandscape
+            ? screenHeight * 0.10
+            : screenHeight * 0.15;
+        final sectionSpacing = isLandscape
+            ? screenHeight * 0.02
+            : screenHeight * 0.03;
 
         return Scaffold(
           backgroundColor: Colors.white,
@@ -73,124 +87,197 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Icon(Icons.card_travel, size: screenWidth * 0.06),
                   ),
                   IconButton(
-                    icon: Icon(Icons.logout, color: Colors.grey[700], size: screenWidth * 0.06),
+                    icon: Icon(
+                      Icons.logout,
+                      color: Colors.grey[700],
+                      size: screenWidth * 0.06,
+                    ),
                     onPressed: () {
                       context.read<AuthBloc>().add(SignOutRequested());
+                      Navigator.pushReplacementNamed(context, '/login');
                     },
                   ),
                 ],
               ),
             ),
           ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Location Widget
-                  Padding(
-                    padding: EdgeInsets.only(left: screenWidth * 0.3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.04,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.location_on, color: Colors.green, size: screenWidth * 0.06),
-                        SizedBox(width: screenWidth * 0.01),
-                        Flexible(
-                          child: Text(
-                            "Dhaka, Banassre",
-                            style: TextStyle(
-                              fontSize: screenWidth * 0.04,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                            overflow: TextOverflow.ellipsis,
+                        // Location Widget
+                        Padding(
+                          padding: EdgeInsets.only(left: screenWidth * 0.3),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.location_on,
+                                color: Colors.green,
+                                size: screenWidth * 0.06,
+                              ),
+                              SizedBox(width: screenWidth * 0.01),
+                              Flexible(
+                                child: Text(
+                                  "Dhaka, Banassre",
+                                  style: TextStyle(
+                                    fontSize: screenWidth * 0.04,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
+                        SizedBox(height: sectionSpacing),
+
+                        // Search Bar
+                        Container(
+                          height: screenHeight * 0.06,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: Colors.grey[600],
+                              ),
+                              hintText: "Search Store",
+                              hintStyle: TextStyle(
+                                fontSize: screenWidth * 0.04,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.symmetric(
+                                vertical: screenHeight * 0.015,
+                              ),
+                            ),
+                            style: TextStyle(fontSize: screenWidth * 0.04),
+                          ),
+                        ),
+                        SizedBox(height: sectionSpacing),
+
+                        // Banner
+                        Container(
+                          width: double.infinity,
+                          height: bannerHeight,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF53B175),
+                            borderRadius: BorderRadius.circular(15),
+                            image: DecorationImage(
+                              image: NetworkImage(
+                                'https://picsum.photos/600/200?random=2',
+                              ),
+                              fit: BoxFit.cover,
+                              colorFilter: ColorFilter.mode(
+                                Colors.black.withOpacity(0.3),
+                                BlendMode.darken,
+                              ),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Fresh Vegetables",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize:
+                                        screenWidth *
+                                        (isLandscape ? 0.05 : 0.06),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                Text(
+                                  "Get Up To 40% OFF",
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(0.8),
+                                    fontSize:
+                                        screenWidth *
+                                        (isLandscape ? 0.03 : 0.035),
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: sectionSpacing),
+
+                        _buildSection(
+                          context,
+                          screenHeight,
+                          screenWidth,
+                          "Exclusive Offer",
+                          [
+                            [
+                              'Organic Bananas',
+                              '7pcs, Priceg',
+                              '\$4.89',
+                              'https://picsum.photos/200/200?random=3',
+                            ],
+                            [
+                              'Red Apple',
+                              '1kg, Priceg',
+                              '\$4.89',
+                              'https://picsum.photos/200/200?random=4',
+                            ],
+                            [
+                              'Bell Pepper Red',
+                              '1kg, Priceg',
+                              '\$3.50',
+                              'https://picsum.photos/200/200?random=5',
+                            ],
+                          ],
+                        ),
+                        SizedBox(height: sectionSpacing),
+
+                        _buildSection(
+                          context,
+                          screenHeight,
+                          screenWidth,
+                          "Best Selling",
+                          [
+                            [
+                              'Ginger',
+                              '250g, Priceg',
+                              '\$2.20',
+                              'https://picsum.photos/200/200?random=6',
+                            ],
+                            [
+                              'Broccoli',
+                              '500g, Priceg',
+                              '\$3.00',
+                              'https://picsum.photos/200/200?random=7',
+                            ],
+                            [
+                              'Carrots',
+                              '1kg, Priceg',
+                              '\$1.80',
+                              'https://picsum.photos/200/200?random=8',
+                            ],
+                          ],
+                        ),
+                        SizedBox(height: sectionSpacing),
                       ],
                     ),
                   ),
-                  SizedBox(height: screenHeight * 0.02),
-
-                  // Search Bar
-                  Container(
-                    height: screenHeight * 0.06,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: Colors.grey[600]),
-                        hintText: "Search Store",
-                        hintStyle: TextStyle(fontSize: screenWidth * 0.04),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
-                      ),
-                      style: TextStyle(fontSize: screenWidth * 0.04),
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.03),
-
-                  // Banner
-                  Container(
-                    width: double.infinity,
-                    height: screenHeight * (isLandscape ? 0.25 : 0.18),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF53B175),
-                      borderRadius: BorderRadius.circular(15),
-                      image: DecorationImage(
-                        image: NetworkImage('https://picsum.photos/600/200?random=2'),
-                        fit: BoxFit.cover,
-                        colorFilter: ColorFilter.mode(
-                          Colors.black.withOpacity(0.3),
-                          BlendMode.darken,
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.04),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Fresh Vegetables",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: screenWidth * (isLandscape ? 0.05 : 0.06),
-                              fontWeight: FontWeight.bold,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            "Get Up To 40% OFF",
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.8),
-                              fontSize: screenWidth * (isLandscape ? 0.03 : 0.035),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.03),
-
-                  _buildSection(context, screenHeight, screenWidth, "Exclusive Offer", [
-                    ['Organic Bananas', '7pcs, Priceg', '\$4.89', 'https://picsum.photos/200/200?random=3'],
-                    ['Red Apple', '1kg, Priceg', '\$4.89', 'https://picsum.photos/200/200?random=4'],
-                    ['Bell Pepper Red', '1kg, Priceg', '\$3.50', 'https://picsum.photos/200/200?random=5'],
-                  ]),
-                  SizedBox(height: screenHeight * 0.03),
-
-                  _buildSection(context, screenHeight, screenWidth, "Best Selling", [
-                    ['Ginger', '250g, Priceg', '\$2.20', 'https://picsum.photos/200/200?random=6'],
-                    ['Broccoli', '500g, Priceg', '\$3.00', 'https://picsum.photos/200/200?random=7'],
-                    ['Carrots', '1kg, Priceg', '\$1.80', 'https://picsum.photos/200/200?random=8'],
-                  ]),
-                  SizedBox(height: screenHeight * 0.03),
-                ],
+                ),
               ),
             ),
           ),
@@ -199,9 +286,15 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildSection(BuildContext context, double screenHeight, double screenWidth,
-      String title, List<List<String>> items) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+  Widget _buildSection(
+    BuildContext context,
+    double screenHeight,
+    double screenWidth,
+    String title,
+    List<List<String>> items,
+  ) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -223,7 +316,10 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: () {},
               child: Text(
                 "See all",
-                style: TextStyle(color: Colors.green, fontSize: screenWidth * 0.04),
+                style: TextStyle(
+                  color: Colors.green,
+                  fontSize: screenWidth * 0.04,
+                ),
               ),
             ),
           ],
@@ -239,7 +335,13 @@ class _HomeScreenState extends State<HomeScreen> {
               final item = items[index];
               return ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: screenWidth * 0.4),
-                child: _buildProductCard(context, item[0], item[1], item[2], item[3]),
+                child: _buildProductCard(
+                  context,
+                  item[0],
+                  item[1],
+                  item[2],
+                  item[3],
+                ),
               );
             },
           ),
@@ -249,10 +351,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildProductCard(
-      BuildContext context, String name, String quantity, String price, String imageUrl) {
+    BuildContext context,
+    String name,
+    String quantity,
+    String price,
+    String imageUrl,
+  ) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Container(
       width: screenWidth * 0.4,
@@ -263,64 +371,71 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Padding(
         padding: EdgeInsets.all(screenWidth * 0.03),
         child: Column(
+          mainAxisSize: MainAxisSize.min, // Important to avoid overflow!
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Align(
               alignment: Alignment.center,
               child: Image.network(
                 imageUrl,
-                height: screenHeight * (isLandscape ? 0.12 : 0.1),
+                height: screenHeight * (isLandscape ? 0.18 : 0.12),
                 width: screenWidth * 0.3,
                 fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => Icon(Icons.error, size: screenWidth * 0.06),
+                errorBuilder: (context, error, stackTrace) =>
+                    Icon(Icons.error, size: screenWidth * 0.06),
               ),
             ),
-            SizedBox(height: screenHeight * 0.01),
-            Flexible(
-              child: Text(
-                name,
-                style: TextStyle(fontSize: screenWidth * 0.045, fontWeight: FontWeight.bold),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+            SizedBox(height: screenHeight * 0.008),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: screenWidth * 0.042,
+                fontWeight: FontWeight.bold,
               ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
-            Flexible(
-              child: Text(
-                quantity,
-                style: TextStyle(fontSize: screenWidth * 0.035, color: Colors.grey),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
+            Text(
+              quantity,
+              style: TextStyle(
+                fontSize: screenWidth * 0.032,
+                color: Colors.grey,
               ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
             ),
-            const Spacer(),
+            SizedBox(height: screenHeight * 0.008),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Flexible(
-                  child: Text(
-                    price,
-                    style: TextStyle(
-                      fontSize: screenWidth * 0.045,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  price,
+                  style: TextStyle(
+                    fontSize: screenWidth * 0.04,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
                   ),
                 ),
                 Container(
-                  width: screenWidth * 0.12,
-                  height: screenWidth * 0.12,
+                  width: screenWidth * 0.1,
+                  height: screenWidth * 0.1,
                   decoration: BoxDecoration(
                     color: const Color(0xFF53B175),
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: IconButton(
-                    icon: Icon(Icons.add, color: Colors.white, size: screenWidth * 0.06),
+                    icon: Icon(
+                      Icons.add,
+                      color: Colors.white,
+                      size: screenWidth * 0.05,
+                    ),
                     onPressed: () {
                       final cartItem = CartItem(
                         name: name,
                         imageUrl: imageUrl,
-                        price: double.parse(price.replaceAll(RegExp(r'[^0-9.]'), '')),
+                        price: double.parse(
+                          price.replaceAll(RegExp(r'[^0-9.]'), ''),
+                        ),
                       );
                       context.read<CartBloc>().add(AddToCart(cartItem));
                       ScaffoldMessenger.of(context).showSnackBar(
